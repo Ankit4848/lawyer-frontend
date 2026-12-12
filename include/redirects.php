@@ -331,3 +331,5 @@ function redirect_save_rule($id, $in)
     return [true, ($id ? 'Rule saved.' : 'Rule added.') . ($fixed ? ' The matching dead link was removed from the list.' : '') . $warn];
 }
 
+define('REDIRECTS_READY', true);
+run_request_gates();   // include/config.php: runs once all three files are loaded

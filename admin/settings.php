@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values[$key] = trim(isset($_POST[$key]) && is_string($_POST[$key]) ? $_POST[$key] : '');
     }
 
-    // Office map pin: "21.181039, 72.828207" or a Google Maps link containing the coordinates
+    // Office map pin: "21.181028, 72.829412" or a Google Maps link containing the coordinates
     $pin = null;
     $pin_text = urldecode($values['map_pin']);
     foreach (['~!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)~', '~@(-?\d+\.\d+),\s*(-?\d+\.\d+)~',
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     if (!$pin) {
-        $errors[] = 'Office map pin: enter the latitude and longitude (e.g. 21.181039, 72.828207) or paste a Google Maps link to the exact spot.';
+        $errors[] = 'Office map pin: enter the latitude and longitude (e.g. 21.181028, 72.829412) or paste a Google Maps link to the exact spot.';
     }
 
     foreach ($text_fields as $key => [$label, $max]) {
@@ -196,7 +196,7 @@ include __DIR__ . '/includes/header.php';
     <?php settings_input('email', 'Email address', $values, ['type' => 'email', 'placeholder' => 'office@example.com']); ?>
     <?php settings_input('address', 'Office address', $values, ['type' => 'textarea', 'rows' => 3]); ?>
     <?php settings_input('working_hours', 'Working hours', $values, ['placeholder' => 'Consultations by prior appointment.']); ?>
-    <?php settings_input('map_pin', 'Office map pin', $values, ['hint' => 'latitude, longitude — or paste a Google Maps link', 'placeholder' => '21.181039, 72.828207']); ?>
+    <?php settings_input('map_pin', 'Office map pin', $values, ['hint' => 'latitude, longitude — or paste a Google Maps link', 'placeholder' => '21.181028, 72.829412']); ?>
     <p class="card__hint">Used for the Contact page map, its four approach routes (North, East, South, West) and the
       “Get Directions” button. To find it: in Google Maps, right-click the exact building and click the numbers
       at the top of the menu to copy them.

@@ -37,6 +37,10 @@ $r = t_http('about.php', ['headers' => $as($IP_SCAN)]);
 t_ok($r['status'] === 403 && strpos($r['body'], 'Access from your network is paused') !== false, 'a blocked address is turned away from normal pages');
 t_eq((int) t_val('SELECT hits FROM firewall_blocks WHERE ip = ?', [$IP_SCAN]), 1, 'turned-away requests are counted');
 
+foreach (['enquiry/send.php', 'chat/api.php?a=state', 'consent/status.php', 'legal-article.php?slug=x', 'admin/login.php', '404.php', 'sitemap.xml'] as $p) {
+    t_eq(t_http($p, ['headers' => $as($IP_SCAN)])['status'], 403, "…and from $p");
+}
+
 // allow list (CIDR) and admin addresses are never blocked
 db()->prepare("INSERT INTO firewall_allow (ip, note, created_at) VALUES ('198.51.100.32/28', 'zz-test', ?)")->execute([site_dt(site_now())]);
 foreach (['wp-login.php', '.env', 'phpmyadmin/', '.git/config', 'xmlrpc.php'] as $p) {
@@ -64,6 +68,22 @@ for ($i = 7; $i <= 10; $i++) {
 t_ok($blocked($IP_PASTE) && $r['status'] === 403, 'the 10th attack in an hour blocks the address');
 $ex = t_val("SELECT excerpt FROM firewall_events WHERE ip = ? ORDER BY id LIMIT 1", [$IP_PASTE]);
 t_ok(strpos($ex, 'UNION SELECT') !== false, 'a short excerpt of what was sent is kept');
+
+t_section('Behind a CDN, before the address is confirmed');
+$keep_srv = $_SERVER;
+$keep_hdr = get_setting('client_ip_header');
+set_setting('client_ip_header', '');
+$_SERVER['REMOTE_ADDR'] = $IP_SCAN;
+unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+t_ok(!client_ip_uncertain(), 'no forwarded address: the connecting address is trusted');
+$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.77';
+t_ok(client_ip_uncertain(), 'a different forwarded address is noticed');
+db()->prepare('DELETE FROM firewall_blocks WHERE ip = ?')->execute([$IP_SCAN]);
+t_ok(!fw_maybe_block($IP_SCAN, 0, ['scanner'], 1, 'test') && !$blocked($IP_SCAN), 'the shared CDN address is never blocked automatically');
+set_setting('client_ip_header', 'REMOTE_ADDR');
+t_ok(!client_ip_uncertain() && fw_maybe_block($IP_SCAN, 0, ['scanner'], 1, 'test'), 'once confirmed in admin, blocking works');
+$_SERVER = $keep_srv;
+set_setting('client_ip_header', $keep_hdr);
 
 t_section('Allow list ranges');
 t_ok(ip_in_cidr('203.0.113.77', '203.0.113.0/24') && !ip_in_cidr('203.0.114.1', '203.0.113.0/24'), 'IPv4 CIDR match');

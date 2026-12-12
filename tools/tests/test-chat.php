@@ -16,6 +16,18 @@ $wipe = function () use ($TEST_ADMIN) {
 };
 $wipe();
 t_cleanup($wipe);
+// the "Used" counters of the real rules are put back after the tests
+$fired = [];
+foreach (['chat_auto_replies', 'chat_triggers'] as $tbl) {
+    $fired[$tbl] = db()->query("SELECT id, fired FROM $tbl")->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+t_cleanup(function () use ($fired) {
+    foreach ($fired as $tbl => $rows) {
+        foreach ($rows as $id => $n) {
+            db()->prepare("UPDATE $tbl SET fired = ? WHERE id = ?")->execute([$n, $id]);
+        }
+    }
+});
 $real_staff = db()->query('SELECT * FROM staff_activity')->fetchAll();
 db()->exec('DELETE FROM staff_activity');   // start with nobody online; restored at the end
 t_cleanup(function () use ($real_staff) {

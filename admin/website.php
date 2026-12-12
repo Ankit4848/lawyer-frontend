@@ -92,6 +92,13 @@ include __DIR__ . '/includes/header.php';
   <div class="alert alert--error" role="alert">The visitor tables could not be reached. Check the database connection.</div>
 <?php endif; ?>
 
+<?php if (client_ip_uncertain()): ?>
+  <div class="alert alert--warn" role="status">
+    <strong>One setting to confirm:</strong> this website runs behind a proxy or CDN, so the visitor's address must be confirmed once.
+    Until then the firewall only logs and does not block. <a href="#visitor-address">Confirm it below</a>.
+  </div>
+<?php endif; ?>
+
 <div class="quick-links">
   <a class="quick-link<?php echo $to_answer ? ' is-alert' : ''; ?>" href="enquiries.php"><strong><?php echo (int) $to_answer; ?></strong> enquiries to answer</a>
   <a class="quick-link<?php echo $unread_chats ? ' is-alert' : ''; ?>" href="chats.php"><strong><?php echo (int) $unread_chats; ?></strong> unread chats</a>
@@ -202,7 +209,7 @@ include __DIR__ . '/includes/header.php';
   <?php include __DIR__ . '/includes/live-table.php'; ?>
 </section>
 
-<section class="card">
+<section class="card" id="visitor-address">
   <h2 class="card__title">Visitor address</h2>
   <p class="card__hint">If the website runs behind a proxy or CDN, every visitor can appear with the proxy's address.
     Compare the values below with your real address (search “what is my IP”) and pick the one that matches.</p>

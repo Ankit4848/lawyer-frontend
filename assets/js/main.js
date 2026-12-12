@@ -1088,6 +1088,7 @@
             if (res.recorded === false) {
               try { window.sessionStorage.setItem(fallbackKey, String(Date.now() + res.remaining * 1000)); } catch (e) { /* ignore */ }
             }
+            required = false;
             modal.hide();
             schedule(res.remaining);
           })
@@ -1107,6 +1108,11 @@
       if (document.visibilityState !== "visible") return;
       if (isOpen() || Date.now() >= expiresAt - 1000) checkStatus();
     });
+
+    // a computer that was asleep wakes with a late timer: look at the clock as well
+    window.setInterval(function () {
+      if (!required && document.visibilityState === "visible" && !isOpen() && !busy && Date.now() >= expiresAt + 2000) checkStatus();
+    }, 20000);
 
     if (required) {
       if (fallback) {

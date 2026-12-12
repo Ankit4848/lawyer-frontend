@@ -394,9 +394,9 @@ function practice_area_slugs()
 // Default content for a slug from content/practice-areas/<slug>.html: [meta array, body html]
 function practice_area_defaults($slug)
 {
-    $file = PRACTICE_CONTENT_DIR . '/' . $slug . '.html';
+    $file = PRACTICE_CONTENT_DIR . '/' . $slug . '.php';
     if (preg_match('/^[a-z0-9-]+$/', $slug) && is_file($file)
-        && preg_match('~^\s*<!--meta\s*(\{.*?\})\s*-->\s*(.*)$~s', (string) file_get_contents($file), $m)) {
+        && preg_match('~^\s*(?:<\?php[^?]*\?>\s*)?<!--meta\s*(\{.*?\})\s*-->\s*(.*)$~s', (string) file_get_contents($file), $m)) {
         return [json_decode($m[1], true) ?: [], $m[2]];
     }
     return [[], ''];

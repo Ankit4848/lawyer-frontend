@@ -205,7 +205,7 @@
 </div>
 
 <!-- Disclaimer ("I Agree") popup — managed in admin → Disclaimer Popup. Shown on every page until the
-     visitor agrees; consent is checked on the server (include/consent.php) and lasts 24 hours.
+     visitor agrees; consent is checked on the server (include/consent.php) and lasts CONSENT_HOURS (8 hours).
      English / हिन्दी tabs; English is selected each time it opens. -->
 <?php if (!empty($consent_state['show'])): ?>
   <?php

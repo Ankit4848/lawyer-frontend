@@ -149,9 +149,9 @@ include __DIR__ . '/includes/header.php';
     <p>A check of every public page: titles, descriptions, the sitemap and redirects. Website address: <strong><?php echo e(site_base_url()); ?></strong></p>
   </div>
   <div class="actions">
-    <a class="btn btn--ghost" href="../sitemap.xml" target="_blank" rel="noopener">sitemap.xml</a>
-    <a class="btn btn--ghost" href="../robots.txt" target="_blank" rel="noopener">robots.txt</a>
-    <a class="btn btn--ghost" href="../llms.txt" target="_blank" rel="noopener">llms.txt</a>
+    <a class="btn btn--ghost" href="../<?php echo generated_file_url('sitemap.xml'); ?>" target="_blank" rel="noopener">sitemap.xml</a>
+    <a class="btn btn--ghost" href="../<?php echo generated_file_url('robots.txt'); ?>" target="_blank" rel="noopener">robots.txt</a>
+    <a class="btn btn--ghost" href="../<?php echo generated_file_url('llms.txt'); ?>" target="_blank" rel="noopener">llms.txt</a>
     <form method="post" action="seo-health.php">
       <?php echo csrf_field(); ?>
       <button class="btn" type="submit" name="clear_caches" value="1">Clear caches</button>
@@ -162,7 +162,7 @@ include __DIR__ . '/includes/header.php';
 <div class="stat-grid stat-grid--6">
   <?php
   echo stat_html('Public pages', $fig['pages']);
-  echo stat_html('In the sitemap', $fig['sitemap'], '', '../sitemap.xml');
+  echo stat_html('In the sitemap', $fig['sitemap'], '', '../' . generated_file_url('sitemap.xml'));
   echo stat_html('Redirects', $fig['redirects'], '', 'redirects.php?show=moved');
   echo stat_html('Gone (410)', $fig['gone'], '', 'redirects.php?show=gone');
   echo stat_html('Redirect hits', $fig['hits'], '', 'redirects.php?sort=used');

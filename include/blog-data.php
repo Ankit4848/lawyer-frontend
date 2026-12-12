@@ -1,6 +1,6 @@
 <?php
 // ==================== Legal Awareness (blog) — categories, subcategories and the original articles
-// New articles live in content/blog/posts/<slug>.html (see content/blog/README.md).
+// New articles live in content/blog/posts/<slug>.php (see content/blog/README.md).
 // The seven original article pages (article-*.php) keep their own addresses and are listed here.
 
 // Categories as used by the site: the built-in list below, with changes made in

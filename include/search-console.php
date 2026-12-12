@@ -113,7 +113,6 @@ function gsc_http($method, $url, $headers = [], $body = null)
     $res = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $err = curl_errno($ch);
-    curl_close($ch);
     return [$err ? 0 : $status, (string) $res];
 }
 

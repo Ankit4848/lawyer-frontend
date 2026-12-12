@@ -275,7 +275,7 @@ function chat_fill($text)
 }
 
 // ---------------------------------------------------------------- live / away
-function chat_in_hours($s, DateTimeImmutable $at = null)
+function chat_in_hours($s, ?DateTimeImmutable $at = null)
 {
     $at = ($at ?: new DateTimeImmutable('now'))->setTimezone(new DateTimeZone($s['timezone']));
     $d = $s['hours'][(int) $at->format('N')] ?? null;
@@ -298,7 +298,7 @@ function staff_touch($admin_id)
     }
 }
 
-function staff_online(DateTimeImmutable $at = null)
+function staff_online(?DateTimeImmutable $at = null)
 {
     $at = $at ?: site_now();
     $stmt = db()->prepare('SELECT COUNT(*) FROM staff_activity WHERE last_active >= ?');
@@ -306,14 +306,14 @@ function staff_online(DateTimeImmutable $at = null)
     return (int) $stmt->fetchColumn() > 0;
 }
 
-function chat_is_live($s = null, DateTimeImmutable $at = null)
+function chat_is_live($s = null, ?DateTimeImmutable $at = null)
 {
     $s = $s ?: chat_settings();
     return chat_in_hours($s, $at) && staff_online($at);
 }
 
 // "today at 10:00 AM", "tomorrow at 10:00 AM", "on Monday at 10:00 AM"
-function chat_back_label($s, DateTimeImmutable $from = null)
+function chat_back_label($s, ?DateTimeImmutable $from = null)
 {
     $tz = new DateTimeZone($s['timezone']);
     $from = ($from ?: new DateTimeImmutable('now'))->setTimezone($tz);

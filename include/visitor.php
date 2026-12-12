@@ -102,11 +102,32 @@ function app_secret()
 function client_ip_header_options()
 {
     return [
-        '' => 'Connecting address (REMOTE_ADDR)',
+        '' => 'Not confirmed yet (uses the connecting address)',
+        'REMOTE_ADDR' => 'Connecting address (REMOTE_ADDR)',
         'HTTP_X_FORWARDED_FOR' => 'X-Forwarded-For (last address)',
         'HTTP_X_REAL_IP' => 'X-Real-IP',
         'HTTP_CF_CONNECTING_IP' => 'CF-Connecting-IP',
     ];
+}
+
+// True while nobody has confirmed where the visitor's address comes from AND the request carries a
+// different forwarded address: the site may be behind a proxy / CDN, where many visitors share one
+// connecting address. The firewall then only logs; blocking could lock everybody out.
+function client_ip_uncertain()
+{
+    if (get_setting('client_ip_header') !== '') {
+        return false;
+    }
+    $remote = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+    foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP'] as $h) {
+        $parts = array_map('trim', explode(',', (string) ($_SERVER[$h] ?? '')));
+        foreach ($parts as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP) && $ip !== $remote) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 function client_ip()
@@ -243,3 +264,6 @@ function staff_ip_recent($ip, $days = 30)
     $stmt->execute([$ip, site_dt(site_now()->modify('-' . (int) $days . ' days'))]);
     return (bool) $stmt->fetchColumn();
 }
+
+define('VISITOR_READY', true);
+run_request_gates();   // include/config.php: runs once all three files are loaded

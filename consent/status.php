@@ -1,5 +1,5 @@
 <?php
-// GET: is this visitor's consent still valid? Used by open pages to ask again after 24 hours.
+// GET: is this visitor's consent still valid? Used by open pages to ask again once it has run out.
 // Responds {"valid": bool, "remaining": seconds}
 require_once __DIR__ . '/../include/consent.php';
 

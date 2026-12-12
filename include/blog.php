@@ -1,6 +1,6 @@
 <?php
 // ==================== Legal Awareness (blog) engine
-// Articles: content/blog/posts/<slug>.html (format in content/blog/README.md) plus the original
+// Articles: content/blog/posts/<slug>.php (format in content/blog/README.md) plus the original
 // article-*.php pages listed in include/blog-data.php. Used by legal-awareness.php (listing)
 // and legal-article.php (article page).
 require_once __DIR__ . '/site.php';
@@ -23,7 +23,7 @@ function blog_posts($with_unpublished = false)
     $cats = blog_categories($with_unpublished);
     $order = 0;
 
-    foreach (glob(BLOG_POSTS_DIR . '/*.html') ?: [] as $file) {
+    foreach (glob(BLOG_POSTS_DIR . '/*.php') ?: [] as $file) {
         $post = blog_parse_file($file);
         if (!$post || !isset($cats[$post['category']]['subcategories'][$post['subcategory']])) {
             continue;
@@ -181,14 +181,14 @@ function blog_row_to_post($row, $base = null)
 function blog_parse_file($file)
 {
     $raw = (string) @file_get_contents($file);
-    if (!preg_match('~^\s*<!--meta\s*(\{.*?\})\s*-->\s*(.*)$~s', $raw, $m)) {
+    if (!preg_match('~^\s*(?:<\?php[^?]*\?>\s*)?<!--meta\s*(\{.*?\})\s*-->\s*(.*)$~s', $raw, $m)) {
         return null;
     }
     $meta = json_decode($m[1], true);
     if (!is_array($meta) || empty($meta['title']) || empty($meta['category']) || empty($meta['subcategory'])) {
         return null;
     }
-    $slug = basename($file, '.html');
+    $slug = basename($file, '.php');
     $body = blog_clean_html($m[2]);
     return [
         'slug' => $slug,

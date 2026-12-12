@@ -1,6 +1,6 @@
 # Practice area pages — writing guide and file format
 
-Each practice area has ONE default content file: `content/practice-areas/<slug>.html`. The page
+Each practice area has ONE default content file: `content/practice-areas/<slug>.php`. The page
 (e.g. `criminal-law.php`) shows this content unless the admin has replaced it in
 admin → Practice Areas → (area) → Page content. Title, summary, bullet points and icon come from
 the practice area record in the database. This folder is not reachable from the web.
@@ -66,3 +66,5 @@ Length: 800–1,300 words of body text. Calm, clear, professional Indian English
   what the area involves and how matters are handled. The page adds a neutral consultation box.
 - Do not describe services the office does not list. Stay within the practice area's own scope and
   bullet points (given in your brief).
+
+Every file starts with the line `<?php http_response_code(404); exit; ?>` so it cannot be opened directly on a web server that ignores .htaccess.

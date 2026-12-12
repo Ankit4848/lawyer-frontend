@@ -90,7 +90,6 @@ function captcha_render($code)
         $gw = random_int(24, 28);
         $gh = random_int(36, 42);
         imagecopyresized($img, $glyph, $x, random_int(4, $h - $gh - 2), 0, 0, $gw, $gh, 10, 16);
-        imagedestroy($glyph);
         $x += $gw + random_int(2, 6);
     }
 
@@ -105,5 +104,4 @@ function captcha_render($code)
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     imagepng($img);
-    imagedestroy($img);
 }

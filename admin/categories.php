@@ -55,10 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ==================== list
 $categories = db()->query(
-    'SELECT c.*, COUNT(a.id) AS areas, COALESCE(SUM(a.is_active), 0) AS visible_areas
+    'SELECT c.*,
+        (SELECT COUNT(*) FROM practice_areas a WHERE a.category_id = c.id) AS areas,
+        (SELECT COUNT(*) FROM practice_areas a WHERE a.category_id = c.id AND a.is_active = 1) AS visible_areas
      FROM practice_categories c
-     LEFT JOIN practice_areas a ON a.category_id = c.id
-     GROUP BY c.id
      ORDER BY c.sort_order ASC, c.id ASC'
 )->fetchAll();
 $active = count(array_filter($categories, function ($c) { return (int) $c['is_active'] === 1; }));

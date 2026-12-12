@@ -154,8 +154,8 @@ include __DIR__ . '/includes/header.php';
       <span class="field__label">Google Search Console verification <small>(the code from the “HTML tag” method)</small></span>
       <input class="input" type="text" name="google_site_verification" value="<?php echo e($site['google_site_verification']); ?>" placeholder="e.g. AbCdEf123…">
     </label>
-    <p class="card__hint">Sitemap: <a href="../sitemap.xml" target="_blank" rel="noopener"><?php echo e(site_base_url()); ?>sitemap.xml</a>
-      · Robots file: <a href="../robots.txt" target="_blank" rel="noopener">robots.txt</a> — submit the sitemap in Google Search Console.</p>
+    <p class="card__hint">Sitemap: <a href="../<?php echo generated_file_url('sitemap.xml'); ?>" target="_blank" rel="noopener"><?php echo e(site_base_url() . generated_file_url('sitemap.xml')); ?></a>
+      · Robots file: <a href="../<?php echo generated_file_url('robots.txt'); ?>" target="_blank" rel="noopener">robots.txt</a> — submit the sitemap in Google Search Console.</p>
   </section>
 
   <?php foreach ($pages as $key => $p): $v = $form[$key]; $id = preg_replace('~[^a-z0-9]~', '-', $key); ?>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../include/consent.php';
 require_login();
 
 $keys = ['popup_enabled', 'popup_heading', 'popup_box_heading', 'popup_box_text', 'popup_body', 'popup_button'];
@@ -151,8 +152,8 @@ include __DIR__ . '/includes/header.php';
         <span>Ask every visitor to agree before using the website</span>
       </label>
       <p class="card__hint">Shown on every page (except the full Legal Disclaimer page) until the visitor clicks
-        the button. Consent is saved on the server for <strong>24 hours</strong> per visitor and IP address, then
-        asked again. Changing the popup text asks everyone again.</p>
+        the button. Consent is saved on the server for <strong><?php echo CONSENT_HOURS; ?> hours</strong> per visitor and IP address, then
+        asked again, even on a page that was left open. Changing the popup text asks everyone again.</p>
       <label class="field">
         <span class="field__label">Button text <span class="req">*</span></span>
         <input class="input" type="text" name="popup_button" maxlength="40" value="<?php echo e($form['popup_button']); ?>" placeholder="I Agree">

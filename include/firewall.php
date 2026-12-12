@@ -281,7 +281,7 @@ function fw_is_blocked($ip)
 // After an event: block when the strikes are reached (never for trusted addresses)
 function fw_maybe_block($ip, $event_id, $categories, $strikes, $reason)
 {
-    if (fw_trusted($ip) || fw_recent_count($ip, $categories) < $strikes) {
+    if (client_ip_uncertain() || fw_trusted($ip) || fw_recent_count($ip, $categories) < $strikes) {
         return false;
     }
     fw_block($ip, $reason);
@@ -410,3 +410,6 @@ function fw_category_labels()
 {
     return ['scanner' => 'Scanner', 'sql' => 'SQL injection', 'script' => 'Script injection', 'traversal' => 'Path tricks', 'spam' => 'Form spam'];
 }
+
+define('FIREWALL_READY', true);
+run_request_gates();   // include/config.php: runs once all three files are loaded

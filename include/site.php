@@ -338,6 +338,12 @@ function sanitize_rich_html($html)
     return trim($out);
 }
 
+// Working address of a generated file: "sitemap.xml" where .htaccess rules apply, else "sitemap.php"
+function generated_file_url($name)
+{
+    return clean_urls_enabled() ? $name : preg_replace('~\.(xml|txt)$~', '.php', $name);
+}
+
 // Whether the server applies the .htaccess rewrite rules (it sets CLEAN_URLS)
 function clean_urls_enabled()
 {

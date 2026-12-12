@@ -110,7 +110,7 @@ function seo_inventory()
             'title' => $page['meta_title'] . ' | ' . $brand,
             'description' => $page['meta_description'],
             'lastmod' => !empty($area['updated_at']) ? substr($area['updated_at'], 0, 10)
-                : (is_file($cf = PRACTICE_CONTENT_DIR . '/' . practice_area_slug($area) . '.html') ? date('Y-m-d', filemtime($cf)) : null),
+                : (is_file($cf = PRACTICE_CONTENT_DIR . '/' . practice_area_slug($area) . '.php') ? date('Y-m-d', filemtime($cf)) : null),
             'priority' => '0.8',
             'edit' => 'practice-area-form.php?id=' . (int) $area['id'],
         ]);
@@ -178,7 +178,7 @@ function sitemap_rows($section)
 
 function sitemap_section_url($section)
 {
-    return abs_url('sitemap-' . $section . '.xml');
+    return abs_url(clean_urls_enabled() ? 'sitemap-' . $section . '.xml' : 'sitemap.php?section=' . $section);
 }
 
 function xml_e($s)

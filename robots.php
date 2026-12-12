@@ -15,4 +15,4 @@ foreach (['admin/', 'include/', 'content/', 'tools/', 'database/', 'captcha/', '
 echo 'Disallow: ' . $base . "*?preview=\n";               // admin previews of unpublished articles
 echo 'Disallow: ' . $base . "legal-awareness.php?q=\n";   // search results
 echo 'Allow: ' . $base . "\n\n";
-echo 'Sitemap: ' . abs_url('sitemap.xml') . "\n";
+echo 'Sitemap: ' . abs_url(generated_file_url('sitemap.xml')) . "\n";

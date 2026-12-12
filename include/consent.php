@@ -7,7 +7,8 @@
 require_once __DIR__ . '/site.php';
 require_once __DIR__ . '/visitor.php';   // visitor ID, IP address (shared with analytics, chat, security log)
 
-define('CONSENT_TTL', 24 * 60 * 60);          // 24 hours
+define('CONSENT_HOURS', 8);                   // the popup comes back this long after each "I Agree"
+define('CONSENT_TTL', CONSENT_HOURS * 60 * 60);
 define('CONSENT_COOKIE', VISITOR_COOKIE);
 define('CONSENT_TIMEZONE', 'Asia/Kolkata');
 define('CONSENT_MAX_PER_IP_HOUR', 60);        // flood guard for the "I Agree" endpoint
@@ -92,6 +93,12 @@ function consent_db_ready()
     }
     try {
         db()->query('SELECT 1 FROM consent_logs LIMIT 1');
+        // When CONSENT_HOURS is shortened, consents already given are shortened too (runs once per value)
+        if (get_setting('consent_hours_applied') !== (string) CONSENT_HOURS) {
+            db()->exec('UPDATE consent_logs SET expires_at = consented_at + INTERVAL ' . CONSENT_HOURS . ' HOUR
+                WHERE expires_at > consented_at + INTERVAL ' . CONSENT_HOURS . ' HOUR');
+            set_setting('consent_hours_applied', (string) CONSENT_HOURS);
+        }
         return $ready = true;
     } catch (PDOException $ex) {
         // table missing: create it below

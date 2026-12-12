@@ -43,6 +43,8 @@ t_section('robots.txt and llms.txt');
 $rb = t_http('robots.txt');
 t_ok($rb['status'] === 200 && preg_match('~^Sitemap: https?://\S+/sitemap\.xml$~m', $rb['body']), 'robots.txt has the Sitemap line');
 t_ok(strpos($rb['body'], 'admin/') !== false && strpos($rb['body'], 'captcha/') !== false, 'robots.txt disallows admin and private paths');
+t_eq(t_http('content/blog/posts/divorce-in-india-grounds-process.php')['status'] === 200, false, 'article source files cannot be opened directly');
+t_ok(strpos((string) shell_exec(PHP_BINARY . ' ' . escapeshellarg(__DIR__ . '/../../content/blog/posts/divorce-in-india-grounds-process.php')), '<!--meta') === false, '…even where .htaccess is ignored');
 t_ok(!is_file(__DIR__ . '/../../robots.txt'), 'no static robots.txt file overrides the dynamic one');
 $ll = t_http('llms.txt');
 t_ok($ll['status'] === 200 && stripos($ll['headers'], 'text/plain') !== false && strpos($ll['body'], '# ' . site('brand_name')) === 0, 'llms.txt is plain text with the site summary');

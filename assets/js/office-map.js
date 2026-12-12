@@ -6,6 +6,9 @@
 (function () {
   "use strict";
 
+  var AREA_ZOOM = 15;     // opening view: the neighbourhood, close enough to read area and road names
+  var OFFICE_ZOOM = 17;   // "Office" button: individual lanes, buildings and nearby landmarks
+
   function init() {
     var el = document.getElementById("officeMap");
     if (!el || typeof L === "undefined") return;
@@ -13,12 +16,14 @@
     var office = [parseFloat(el.getAttribute("data-lat")), parseFloat(el.getAttribute("data-lng"))];
     var routes = [];
     try { routes = JSON.parse(el.getAttribute("data-routes") || "[]"); } catch (e) { routes = []; }
+    var places = [];
+    try { places = JSON.parse(el.getAttribute("data-places") || "[]"); } catch (e) { places = []; }
     var hint = document.querySelector("[data-map-hint]");
     var isTouch = window.matchMedia("(pointer: coarse)").matches;
 
     var map = L.map(el, {
       center: office,
-      zoom: 16,
+      zoom: AREA_ZOOM,
       scrollWheelZoom: false,      // turned on once the visitor clicks the map, so the page still scrolls
       zoomControl: true,
       tap: true
@@ -78,35 +83,103 @@
     });
     pin.setZIndexOffset(1000);
 
-    function fitAll() {
-      if (routes.length) {
-        map.fitBounds(allBounds, { padding: [28, 28] });
-      } else {
-        map.setView(office, 16);
-      }
+    // ---- short dotted walk from the end of the road route to the office door
+    if (routes.length && routes[0].coords.length) {
+      L.polyline([routes[0].coords[routes[0].coords.length - 1], office],
+        { color: "#031525", weight: 3, opacity: 0.8, dashArray: "1 7", lineCap: "round", interactive: false }).addTo(map);
     }
-    fitAll();
 
-    // ---- "Show all routes" button on the map
-    var ResetControl = L.Control.extend({
+    // ---- area names and landmarks: drawn on top of the map so they stay readable at every zoom
+    // (the map tiles only show them faintly, or not at all). Most important first; a label that
+    // would cover another one, the office pin or a route letter is hidden at that zoom.
+    var labels = places.map(function (p) {
+      var icon = L.divIcon({
+        className: "area-label area-label--" + (p.kind === "area" ? "area" : "spot"),
+        html: "<span>" + escapeHtml(p.name) + "</span>",
+        iconSize: [0, 0]
+      });
+      return { min: p.min, marker: L.marker([p.lat, p.lng], { icon: icon, interactive: false, keyboard: false, zIndexOffset: 500 }).addTo(map) };
+    });
+
+    function tidyLabels() {
+      var zoom = map.getZoom();
+      var box = el.getBoundingClientRect();
+      var taken = [];
+      el.querySelectorAll(".office-pin svg, .office-pin__label, .route-start span, .office-map__views, .leaflet-control-zoom").forEach(function (n) {
+        taken.push(n.getBoundingClientRect());
+      });
+      labels.forEach(function (l) {
+        var node = l.marker.getElement();
+        if (!node) return;
+        var tag = node.firstChild;
+        tag.style.marginLeft = tag.style.marginTop = "0px";
+        var base = tag.getBoundingClientRect();
+        var side = base.width / 2 + 12;
+        var r = null;
+        // its own spot first, then just beside, above or below it
+        var show = zoom >= l.min && [[0, 0], [side, 0], [0, -24], [0, 24], [-side, 0], [side, 22], [side, -22]].some(function (o) {
+          r = { left: base.left + o[0], right: base.right + o[0], top: base.top + o[1], bottom: base.bottom + o[1] };
+          if (r.left < box.left + 2 || r.right > box.right - 2 || r.top < box.top + 2 || r.bottom > box.bottom - 2) return false;
+          if (taken.some(function (t) {
+            return r.left < t.right + 4 && r.right > t.left - 4 && r.top < t.bottom + 3 && r.bottom > t.top - 3;
+          })) return false;
+          tag.style.marginLeft = o[0] + "px";
+          tag.style.marginTop = o[1] + "px";
+          return true;
+        });
+        node.classList.toggle("is-hidden", !show);
+        if (show) taken.push(r);
+      });
+    }
+    map.on("zoomend moveend resize", tidyLabels);
+
+    // ---- views: Office (close up) / Area (opening view) / All routes
+    var view = "area";
+    var viewButtons = {};
+
+    function markView(name) {
+      view = name;
+      Object.keys(viewButtons).forEach(function (k) {
+        viewButtons[k].setAttribute("aria-pressed", k === name ? "true" : "false");
+      });
+    }
+
+    function show(name, animate) {
+      var opt = { animate: animate !== false };
+      if (name === "routes" && routes.length) {
+        map.fitBounds(allBounds, { padding: [28, 28], animate: opt.animate });
+      } else {
+        map.setView(office, name === "office" ? (el.clientWidth < 600 ? OFFICE_ZOOM - 1 : OFFICE_ZOOM) : AREA_ZOOM, opt);
+      }
+      markView(name);
+    }
+
+    var ViewControl = L.Control.extend({
       options: { position: "topright" },
       onAdd: function () {
-        var btn = L.DomUtil.create("button", "office-map__reset");
-        btn.type = "button";
-        btn.innerHTML = routes.length ? "Show all routes" : "Centre on office";
-        btn.title = btn.innerHTML;
-        L.DomEvent.disableClickPropagation(btn);
-        L.DomEvent.on(btn, "click", function () { select(null); });
-        return btn;
+        var wrap = L.DomUtil.create("div", "office-map__views");
+        wrap.setAttribute("role", "group");
+        wrap.setAttribute("aria-label", "Map view");
+        [["office", "Office"], ["area", "Area"], ["routes", "All routes"]].forEach(function (v) {
+          if (v[0] === "routes" && !routes.length) return;
+          var btn = L.DomUtil.create("button", "office-map__view", wrap);
+          btn.type = "button";
+          btn.textContent = v[1];
+          viewButtons[v[0]] = btn;
+          L.DomEvent.on(btn, "click", function () { select(null, false, v[0]); });
+        });
+        L.DomEvent.disableClickPropagation(wrap);
+        return wrap;
       }
     });
-    map.addControl(new ResetControl());
+    map.addControl(new ViewControl());
+    show("area", false);
 
     // ---- highlight one route (from the cards or by clicking a line)
     var cards = document.querySelectorAll("[data-route-card]");
     var current = null;
 
-    function select(key, fromMap) {
+    function select(key, fromMap, viewName) {
       if (key && key === current && !fromMap) key = null;   // clicking the active card again shows all
       current = key;
       Object.keys(layers).forEach(function (k) {
@@ -126,8 +199,9 @@
       });
       if (key && layers[key]) {
         map.fitBounds(layers[key].line.getBounds().extend(office), { padding: [36, 36] });
+        markView("");
       } else {
-        fitAll();
+        show(viewName || "routes");
       }
     }
 
@@ -165,7 +239,7 @@
     }
 
     // the map may start inside a hidden/animated block: recalculate its size once visible
-    window.setTimeout(function () { map.invalidateSize(); fitAll(); }, 400);
+    window.setTimeout(function () { map.invalidateSize(); if (view) show(view, false); tidyLabels(); }, 400);
     window.addEventListener("resize", function () { map.invalidateSize(); });
   }
 

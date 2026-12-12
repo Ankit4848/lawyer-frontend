@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$existing) {
         if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $form['slug']) || strlen($form['slug']) > 120) {
             $errors[] = 'Address: lowercase letters, numbers and hyphens only.';
-        } elseif (isset($all[$form['slug']]) || is_file(BLOG_POSTS_DIR . '/' . $form['slug'] . '.html')) {
+        } elseif (isset($all[$form['slug']]) || is_file(BLOG_POSTS_DIR . '/' . $form['slug'] . '.php')) {
             $errors[] = 'An article with the address “' . $form['slug'] . '” already exists.';
         }
     }

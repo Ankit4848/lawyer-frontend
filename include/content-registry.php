@@ -2784,7 +2784,7 @@ return array (
           'disclaimer.053' => 
           array (
             'label' => 'List item',
-            'default' => 'Cookies on your device: a random visitor identifier (kept for up to two years) used to remember your acceptance of the disclaimer for 24 hours and to count visits; a visit cookie that ends after 30 minutes without activity; and a temporary session cookie used for the security code on the enquiry forms',
+            'default' => 'Cookies on your device: a random visitor identifier (kept for up to two years) used to remember your acceptance of the disclaimer for 8 hours and to count visits; a visit cookie that ends after 30 minutes without activity; and a temporary session cookie used for the security code on the enquiry forms',
             'type' => 'text',
           ),
           'disclaimer.054' => 

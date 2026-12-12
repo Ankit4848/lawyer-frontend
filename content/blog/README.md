@@ -1,6 +1,6 @@
 # Legal Awareness articles — writing guide and file format
 
-Each article is ONE file: `content/blog/posts/<slug>.html`. The website reads these files
+Each article is ONE file: `content/blog/posts/<slug>.php`. The website reads these files
 (include/blog.php) and builds the listing (legal-awareness.php) and the article page
 (legal-article.php?slug=<slug>). Categories and subcategories are defined in include/blog-data.php.
 This folder is not reachable from the web (content/.htaccess).
@@ -127,3 +127,5 @@ office or solicit work (Bar Council of India rules) — the page adds a standard
 For sensitive subjects (POCSO, domestic violence, blackmail) write in a supportive, non-graphic,
 victim-centred way and include helplines where relevant: 112 (emergency), 1098 (children),
 181 (women), 1930 (cyber fraud), cybercrime.gov.in.
+
+Every file starts with the line `<?php http_response_code(404); exit; ?>` so it cannot be opened directly on a web server that ignores .htaccess.

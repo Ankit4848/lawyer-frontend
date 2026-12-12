@@ -11,11 +11,11 @@ require __DIR__ . '/../../include/blog-data.php';
 $dir = __DIR__ . '/posts';
 $files = array_slice($argv, 1);
 if (!$files) {
-    $files = glob($dir . '/*.html');
+    $files = glob($dir . '/*.php');
 }
 $cats = blog_categories();
 $allowed = ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'em', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'div', 'br'];
-$slugs = array_map(function ($f) { return basename($f, '.html'); }, glob($dir . '/*.html'));
+$slugs = array_map(function ($f) { return basename($f, '.php'); }, glob($dir . '/*.php'));
 $legacy = ['article-divorce-mistakes.php', 'article-property-documents.php', 'article-check-after-registration.php',
     'article-certified-copies.php', 'article-before-legal-action.php', 'article-legal-notice-received.php'];
 $titles = [];
@@ -23,7 +23,7 @@ $failed = 0;
 
 foreach ($files as $file) {
     if (!is_file($file)) {
-        $file = $dir . '/' . basename($file, '.html') . '.html';
+        $file = $dir . '/' . basename($file, '.php') . '.php';
     }
     $errors = [];
     $warn = [];
@@ -33,7 +33,7 @@ foreach ($files as $file) {
         $failed++;
         continue;
     }
-    if (!preg_match('~^\s*<!--meta\s*(\{.*?\})\s*-->\s*(.*)$~s', $raw, $m)) {
+    if (!preg_match('~^\s*(?:<\?php[^?]*\?>\s*)?<!--meta\s*(\{.*?\})\s*-->\s*(.*)$~s', $raw, $m)) {
         $errors[] = 'missing <!--meta {…} --> block at the top';
         $meta = [];
         $body = $raw;
@@ -45,7 +45,7 @@ foreach ($files as $file) {
             $meta = [];
         }
     }
-    $slug = basename($file, '.html');
+    $slug = basename($file, '.php');
     foreach (['slug', 'title', 'meta_title', 'meta_description', 'keywords', 'category', 'subcategory', 'published', 'excerpt', 'laws', 'faqs'] as $k) {
         if (!isset($meta[$k]) || $meta[$k] === '' || $meta[$k] === []) {
             $errors[] = "metadata: '$k' is missing";

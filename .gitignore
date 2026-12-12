@@ -1,2 +1,3 @@
 include/config.local.php
 include/app-key.php
+upload/

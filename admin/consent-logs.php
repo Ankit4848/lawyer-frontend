@@ -138,7 +138,7 @@ include __DIR__ . '/includes/header.php';
 <div class="page-head">
   <div>
     <h1>Consent Logs</h1>
-    <p>Every “I Agree” on the disclaimer popup. Consent lasts 24 hours per visitor and IP address; times are
+    <p>Every “I Agree” on the disclaimer popup. Consent lasts <?php echo CONSENT_HOURS; ?> hours per visitor and IP address; times are
       Indian Standard Time. <a href="popup.php">Edit the popup</a></p>
   </div>
   <a class="btn btn--ghost" href="<?php echo e($link(['export' => 'csv'])); ?>">Export CSV</a>
@@ -151,7 +151,7 @@ include __DIR__ . '/includes/header.php';
 <div class="stat-grid">
   <div class="stat"><span class="stat__num"><?php echo (int) $stats['today']; ?></span><span class="stat__label">Consents today</span></div>
   <div class="stat"><span class="stat__num"><?php echo (int) $stats['week']; ?></span><span class="stat__label">Last 7 days</span></div>
-  <div class="stat"><span class="stat__num"><?php echo (int) $stats['active']; ?></span><span class="stat__label">Active now (within 24 h)</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) $stats['active']; ?></span><span class="stat__label">Active now (within <?php echo CONSENT_HOURS; ?> h)</span></div>
   <div class="stat"><span class="stat__num"><?php echo (int) $stats['total']; ?></span><span class="stat__label">All records</span></div>
 </div>
 

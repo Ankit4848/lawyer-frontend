@@ -180,6 +180,7 @@ $all_practice_areas = get_practice_areas();
               data-lat="<?php echo e($office['lat']); ?>" data-lng="<?php echo e($office['lng']); ?>"
               data-address="<?php echo e($office_address); ?>"
               data-directions="<?php echo e(office_map_directions_url($office)); ?>"
+              data-places="<?php echo e(json_encode(office_map_labels($office), JSON_UNESCAPED_UNICODE)); ?>"
               data-routes="<?php echo e(json_encode($office_routes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); ?>"></div>
             <p class="office-map__hint" data-map-hint>Click the map to zoom with your mouse wheel</p>
             <noscript>
