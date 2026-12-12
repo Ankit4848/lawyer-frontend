@@ -1,0 +1,288 @@
+/* Live chat widget (bottom-left; WhatsApp and "back to top" sit bottom-right) */
+.lc {
+  --lc-navy: #031525;
+  --lc-gold: #d99a22;
+  --lc-bg: #ffffff;
+  --lc-soft: #f4f2ec;
+  --lc-text: #142235;
+  --lc-muted: #5d6878;
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 1005; /* above the sticky site header (1000–1002), below dialogs */
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--lc-text);
+}
+
+.lc[hidden] {
+  display: none;
+}
+
+.lc__bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--lc-navy);
+  color: #fff;
+  font: 600 0.92rem/1 inherit;
+  font-family: inherit;
+  box-shadow: 0 8px 24px rgba(3, 21, 37, 0.3);
+  cursor: pointer;
+}
+
+.lc__bubble svg {
+  width: 22px;
+  height: 22px;
+}
+
+.lc__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9aa4b1;
+}
+
+.lc.is-live .lc__dot {
+  background: #3ddc84;
+}
+
+.lc__bubble:focus-visible,
+.lc button:focus-visible,
+.lc input:focus-visible,
+.lc select:focus-visible,
+.lc textarea:focus-visible {
+  outline: 2px solid var(--lc-gold);
+  outline-offset: 2px;
+}
+
+.lc__teaser {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  width: min(290px, calc(100vw - 48px));
+  padding: 12px 34px 12px 14px;
+  border-radius: 12px;
+  background: var(--lc-bg);
+  box-shadow: 0 10px 30px rgba(3, 21, 37, 0.22);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lc__teaser-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  color: var(--lc-muted);
+  cursor: pointer;
+}
+
+.lc__panel {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 32px));
+  max-height: min(600px, calc(100vh - 120px));
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--lc-bg);
+  box-shadow: 0 16px 48px rgba(3, 21, 37, 0.3);
+}
+
+.lc__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--lc-navy);
+  color: #fff;
+}
+
+.lc__title {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lc__status {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #c7cfd9;
+}
+
+.lc__close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.lc__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--lc-soft);
+}
+
+.lc__msg {
+  max-width: 85%;
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #fff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+.lc__msg--visitor {
+  margin-left: auto;
+  background: var(--lc-navy);
+  color: #fff;
+}
+
+.lc__msg--bot {
+  border: 1px dashed #d8d2c2;
+}
+
+.lc__msg small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.lc__form {
+  display: grid;
+  gap: 10px;
+}
+
+.lc__form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.lc__form input,
+.lc__form select,
+.lc__form textarea,
+.lc__compose textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #d6d1c4;
+  border-radius: 8px;
+  background: #fff;
+  font: 400 0.92rem/1.4 inherit;
+  font-family: inherit;
+  color: var(--lc-text);
+}
+
+.lc__form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.lc__hp {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.lc__btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lc-navy);
+  color: #fff;
+  font: 600 0.9rem/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lc__btn:disabled {
+  opacity: 0.5;
+}
+
+.lc__compose {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #e4e0d6;
+  background: #fff;
+}
+
+.lc__compose textarea {
+  flex: 1;
+  height: 44px;
+  resize: none;
+}
+
+.lc__error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.84rem;
+}
+
+.lc__note {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: var(--lc-muted);
+}
+
+@media (max-width: 768px) {
+  .lc {
+    left: 16px;
+    bottom: 76px;
+  }
+
+  .lc__bubble {
+    min-height: 48px;
+    padding: 0 14px 0 12px;
+  }
+
+  .lc__panel {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+}
+
+@media print {
+  .lc {
+    display: none !important;
+  }
+}
+
+.lc__msg a {
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
